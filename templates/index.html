@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Accident Risk Predictor</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            padding: 40px;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚗 Accident Risk Predictor</h2>
+
+    <select id="day">
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6">Saturday</option>
+        <option value="7">Sunday</option>
+    </select>
+
+    <input type="number" id="hour" placeholder="Hour (0-23)" />
+
+    <select id="weather">
+        <option>Clear</option>
+        <option>Rain</option>
+        <option>Fog</option>
+    </select>
+
+    <select id="light">
+        <option>Daylight</option>
+        <option>Dark</option>
+    </select>
+
+    <select id="road">
+        <option>Dry</option>
+        <option>Wet</option>
+    </select>
+
+    <input type="number" id="speed" placeholder="Speed Limit" />
+
+    <button onclick="predict()">Predict</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function predict() {
+    const data = {
+        day_of_week: parseInt(document.getElementById("day").value),
+        hour: parseInt(document.getElementById("hour").value),
+        weather_conditions: document.getElementById("weather").value,
+        light_conditions: document.getElementById("light").value,
+        road_surface_conditions: document.getElementById("road").value,
+        speed_limit: parseInt(document.getElementById("speed").value)
+    };
+
+    const response = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    document.getElementById("result").innerHTML =
+        "Prediction: " + result.prediction +
+        "<br>Risk: " + result.risk_level +
+        "<br>Confidence: " + result.confidence;
+}
+</script>
+
+</body>
+</html>
